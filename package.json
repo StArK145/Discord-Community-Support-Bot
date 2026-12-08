@@ -1,0 +1,21 @@
+{
+  "name": "discord-ai-community-support-bot",
+  "version": "1.0.0",
+  "description": "Discord AI Community Support Bot",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "deploy-commands": "node src/deploy-commands.js",
+    "ingest": "node src/pipeline/runIngestOnce.js"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "@supabase/supabase-js": "^2.120.0",
+    "discord.js": "^14.28.1",
+    "dotenv": "^18.0.10",
+    "node-cron": "^4.6.0",
+    "openai": "^7.71.0"
+  }
+}
