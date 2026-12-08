@@ -1,3 +1,4 @@
+import http from 'node:http';
 import { Client, Events, GatewayIntentBits } from 'discord.js';
 import { env } from './config/env.js';
 import { generateEmbedding } from './services/ai.js';
@@ -10,6 +11,17 @@ const client = new Client({
 });
 
 let scheduledTask = null;
+
+// Minimal HTTP server so Render free-tier Web Services detect an open $PORT.
+const port = Number(process.env.PORT) || 3000;
+const healthServer = http.createServer((req, res) => {
+  res.writeHead(200, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify({ status: 'ok', botReady: client.isReady() }));
+});
+
+healthServer.listen(port, '0.0.0.0', () => {
+  console.log(`[http] Health server listening on port ${port}`);
+});
 
 client.once(Events.ClientReady, async (readyClient) => {
   console.log(`[bot] Logged in as ${readyClient.user.tag}`);
@@ -65,6 +77,7 @@ function shutdown(signal) {
   if (scheduledTask) {
     scheduledTask.stop();
   }
+  healthServer.close();
   client.destroy();
   process.exit(0);
 }
